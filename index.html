@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Radiant Tic·Tac·Toe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: radial-gradient(circle at top, #1e2156, #0b0c1d 60%);
+  --panel: rgba(13, 15, 40, 0.8);
+  --panel-border: rgba(255, 255, 255, 0.15);
+  --text: #fbfcff;
+  --muted: #aab1ff;
+  --accent: #70f6ff;
+  --accent-2: #ff83e0;
+  --shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  --win: rgba(112, 246, 255, 0.25);
+  --lose: #ff9d9d;
+  --draw: #ffe08f;
+  --board-bg: rgba(10, 12, 30, 0.7);
+  --cell-border: rgba(255, 255, 255, 0.08);
+  --gradient: linear-gradient(120deg, #70f6ff, #ff83e0, #ffd86f);
+  --btn-text: #05060f;
+}
+body.theme-sunset {
+  --bg: radial-gradient(circle at top, #653c82, #201027 60%);
+  --panel: rgba(58, 28, 61, 0.82);
+  --accent: #ff9862;
+  --accent-2: #ffd86f;
+  --gradient: linear-gradient(120deg, #ffb968, #ff6f91, #ffc46b);
+  --win: rgba(255, 152, 98, 0.2);
+}
+body.theme-ocean {
+  --bg: radial-gradient(circle at top, #102a43, #031016 60%);
+  --panel: rgba(6, 25, 44, 0.82);
+  --accent: #4dd2ff;
+  --accent-2: #b6ffda;
+  --gradient: linear-gradient(120deg, #4dd2ff, #3fe0c5, #8bffd8);
+  --win: rgba(77, 210, 255, 0.2);
+}
+body.theme-forest {
+  --bg: radial-gradient(circle at top, #0f2c2c, #030d0b 60%);
+  --panel: rgba(6, 24, 24, 0.85);
+  --accent: #9bff8e;
+  --accent-2: #e2ff9b;
+  --gradient: linear-gradient(120deg, #67ffb1, #a5ff7c, #e2ff9b);
+  --win: rgba(155, 255, 142, 0.2);
+}
+body.theme-galaxy {
+  --bg: radial-gradient(circle at top, #260046, #040117 60%);
+  --panel: rgba(24, 4, 40, 0.85);
+  --accent: #d08bff;
+  --accent-2: #7ad8ff;
+  --gradient: linear-gradient(120deg, #d08bff, #7ad8ff, #ffa7e9);
+  --win: rgba(208, 139, 255, 0.2);
+}
+body.theme-aurora {
+  --bg: radial-gradient(circle at top, #002b36, #000a0f 60%);
+  --panel: rgba(7, 27, 32, 0.85);
+  --accent: #7fffd4;
+  --accent-2: #c1ff72;
+  --gradient: linear-gradient(120deg, #7fffd4, #77ffe1, #c1ff72);
+  --win: rgba(127, 255, 212, 0.2);
+}
+body.theme-blossom {
+  --bg: radial-gradient(circle at top, #ff6cab, #461465 70%);
+  --panel: rgba(61, 11, 64, 0.82);
+  --accent: #ffd1dc;
+  --accent-2: #ffe7f2;
+  --gradient: linear-gradient(120deg, #ffd1dc, #ff9db5, #ffe7f2);
+  --win: rgba(255, 186, 212, 0.2);
+}
+body.theme-gilded {
+  --bg: radial-gradient(circle at top, #1d1506, #020100 70%);
+  --panel: rgba(24, 18, 7, 0.86);
+  --accent: #ffd700;
+  --accent-2: #ffbb6c;
+  --gradient: linear-gradient(120deg, #ffe27d, #ffb347, #ffd700);
+  --win: rgba(255, 214, 98, 0.2);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+}
+#stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.app {
+  position: relative;
+  z-index: 1;
+  width: min(1100px, 96vw);
+  margin: 18px;
+  padding: clamp(20px, 3vw, 35px);
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(150%);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: calc(100vh - 36px);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand .logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--gradient);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.25);
+}
+.brand h1 {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+header .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button {
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+}
+button:active {
+  transform: translateY(1px) scale(0.99);
+}
+.glow-btn {
+  padding: 10px 18px;
+  background: var(--gradient);
+  color: var(--btn-text);
+  box-shadow: 0 12px 22px rgba(0,0,0,0.3);
+}
+.ghost-btn {
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.08);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.menu-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.08);
+  position: relative;
+  font-size: 24px;
+  color: var(--accent);
+}
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.view {
+  display: none;
+  animation: fadeSlide 0.6s ease forwards;
+}
+.view.active {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@keyframes fadeSlide {
+  from {opacity: 0; transform: translateY(30px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+.hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(18px, 4vw, 36px);
+  align-items: center;
+}
+.hero-text h2 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  margin-bottom: 16px;
+}
+.hero-text p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.badge {
+  border-radius: 16px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.04);
+  font-size: 0.9rem;
+}
+.mode-card {
+  background: var(--board-bg);
+  border-radius: 28px;
+  padding: 24px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+}
+.mode-card h3 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+.mode-card p {
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.mode-card button {
+  width: 100%;
+}
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+  gap: 14px;
+}
+.stat-pill {
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.95rem;
+}
+#gameView {
+  gap: 16px;
+}
+.game-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(18px, 3.5vw, 34px);
+  flex: 1;
+}
+@media (max-width: 900px) {
+  .game-grid {grid-template-columns: 1fr;}
+}
+.board-wrapper {
+  background: var(--board-bg);
+  border-radius: 28px;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.status-line span {
+  font-weight: 600;
+}
+.board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.cell {
+  aspect-ratio: 1;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--cell-border);
+  display: grid;
+  place-items: center;
+  font-size: clamp(2rem, 8vw, 4rem);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border 0.2s ease, transform 0.2s ease;
+}
+.cell:hover {
+  border-color: rgba(255,255,255,0.3);
+  transform: translateY(-2px);
+}
+.cell svg {
+  width: 70%;
+  height: 70%;
+}
+.cell.win {
+  background: var(--win);
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  from {box-shadow: 0 0 12px rgba(255,255,255,0.2);}
+  to {box-shadow: 0 0 28px rgba(255,255,255,0.35);}
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.panel {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(120px,1fr));
+  gap: 12px;
+}
+.score-card {
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.score-card h4 {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.score-card p {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.theme-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.theme-btn {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.85rem;
+}
+.theme-btn.active {
+  background: var(--gradient);
+  color: var(--btn-text);
+}
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.menu-panel {
+  position: absolute;
+  top: 90px;
+  right: 30px;
+  width: min(320px, 85vw);
+  background: var(--panel);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(-15px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.menu-overlay.active {
+  pointer-events: auto;
+}
+.menu-overlay.active .menu-panel {
+  opacity: 1;
+  transform: translateY(0);
+}
+.menu-panel h4 {
+  margin-bottom: 12px;
+}
+.menu-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.menu-links button {
+  justify-content: flex-start;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: rgba(255,255,255,0.06);
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,7,15,0.75);
+  backdrop-filter: blur(10px);
+  display: none;
+  place-items: center;
+  z-index: 10;
+}
+.modal.active {
+  display: grid;
+}
+.modal-card {
+  width: min(540px, 90vw);
+  background: var(--panel);
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.modal-card header {
+  justify-content: space-between;
+}
+.modal-card header h3 {
+  font-size: 1.4rem;
+}
+.modal-card header button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+.modal-card p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.feedback-form label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.feedback-form textarea,
+.feedback-form select,
+.feedback-form input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(0,0,0,0.2);
+  color: var(--text);
+  resize: vertical;
+}
+.feedback-form textarea:focus,
+.feedback-form input:focus,
+.feedback-form select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.donate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 12px;
+}
+.donate-card {
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  text-align: center;
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti span {
+  position: absolute;
+  width: 8px;
+  height: 16px;
+  border-radius: 999px;
+  opacity: 0;
+  animation: fall 1.4s ease-out forwards;
+}
+@keyframes fall {
+  0% {transform: translateY(-10px) rotate(0deg); opacity: 1;}
+  100% {transform: translateY(160px) rotate(240deg); opacity: 0;}
+}
+footer {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+  padding-top: 6px;
+}
+.status-tag {
+  padding: 8px 14px;
+  border-radius: 18px;
+  font-weight: 600;
+}
+.status-tag.playerX {background: rgba(255,255,255,0.1); color: var(--accent);}
+.status-tag.playerO {background: rgba(255,255,255,0.1); color: var(--accent-2);}
+.status-tag.draw {background: rgba(255,255,255,0.1); color: var(--draw);}
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .status-line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">✨</div>
+      <div>
+        <h1>Radiant Tic·Tac·Toe</h1>
+        <small style="color:var(--muted)">Strategy meets starlight</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="ghost-btn" id="quickResetBtn">Reset Round</button>
+      <button class="glow-btn" id="newMatchBtn">New Match</button>
+      <button class="menu-btn" id="menuBtn">⋮</button>
+    </div>
+  </header>
+  <main>
+    <section class="view active" id="homeView">
+      <div class="hero">
+        <div class="hero-text">
+          <h2>Master every move with luminous clarity.</h2>
+          <p>Challenge a friend or duel an adaptive AI that refuses to lose. Customize the ambiance, track your win streak, and celebrate every victory with stellar animations.</p>
+          <div class="hero-badges">
+            <div class="badge">🤖 Smart AI</div>
+            <div class="badge">🎨 8 Themes</div>
+            <div class="badge">🎉 Confetti Wins</div>
+            <div class="badge">📈 Live Stats</div>
+          </div>
+        </div>
+        <div class="mode-card">
+          <h3>Choose Your Arena</h3>
+          <p>Pure duel or cerebral showdown—pick a mode and dive in.</p>
+          <div class="controls-grid">
+            <button class="glow-btn" id="vsFriendBtn">Play vs Friend</button>
+            <button class="ghost-btn" id="vsAIBtn">Play vs AI</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div class="stat-pill"><span>🎯 Perfect AI</span><strong>Minimax</strong></div>
+        <div class="stat-pill"><span>⚡ Speed</span><strong>Instant</strong></div>
+        <div class="stat-pill"><span>🎨 Themes</span><strong>8 Styles</strong></div>
+        <div class="stat-pill"><span>🧠 Focus</span><strong>Zero Ads</strong></div>
+      </div>
+    </section>
+
+    <section class="view" id="gameView">
+      <div class="game-grid">
+        <div class="board-wrapper">
+          <div class="status-line">
+            <span id="modeLabel">Mode: —</span>
+            <div id="statusTag" class="status-tag playerX">Press a cell to begin</div>
+          </div>
+          <div class="board" id="board"></div>
+          <div class="confetti" id="confetti"></div>
+        </div>
+        <aside class="sidebar">
+          <div class="panel">
+            <h3>Scoreboard</h3>
+            <div class="scoreboard">
+              <div class="score-card">
+                <h4>Player X</h4>
+                <p id="scoreX">0</p>
+              </div>
+              <div class="score-card">
+                <h4>Player O</h4>
+                <p id="scoreO">0</p>
+              </div>
+              <div class="score-card">
+                <h4>Draws</h4>
+                <p id="scoreDraw">0</p>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Theme Mood</h3>
+            <div class="theme-list" id="themeList">
+              <button class="theme-btn active" data-theme="default">Cyber Neon</button>
+              <button class="theme-btn" data-theme="sunset">Sunset Ember</button>
+              <button class="theme-btn" data-theme="ocean">Ocean Drift</button>
+              <button class="theme-btn" data-theme="forest">Forest Pulse</button>
+              <button class="theme-btn" data-theme="galaxy">Galaxy Bloom</button>
+              <button class="theme-btn" data-theme="aurora">Aurora Veil</button>
+              <button class="theme-btn" data-theme="blossom">Cherry Blossom</button>
+              <button class="theme-btn" data-theme="gilded">Gilded Night</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Match Controls</h3>
+            <div class="controls-grid">
+              <button class="glow-btn" id="restartBtn">Restart Round</button>
+              <button class="ghost-btn" id="homeBtn">Back Home</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer>Crafted for optimal focus · No ads, just strategy ✨</footer>
+</div>
+
+<div class="menu-overlay" id="menuOverlay">
+  <div class="menu-panel">
+    <h4>More Options</h4>
+    <div class="menu-links">
+      <button data-modal="aboutModal">🌟 About</button>
+      <button data-modal="devModal">👩‍💻 Developer</button>
+      <button data-modal="feedbackModal">📝 Feedback</button>
+      <button data-modal="donateModal">💖 Donate</button>
+      <button data-modal="themeModal">🎨 Theme Guide</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="aboutModal">
+  <div class="modal-card">
+    <header>
+      <h3>About the Experience</h3>
+      <button data-close>✕</button>
+    </header>
+    <p>This Tic·Tac·Toe journey blends precision gameplay with immersive aesthetics. The AI leverages the minimax algorithm, guaranteeing optimal moves every time. Whether you’re honing logic with a friend or facing a flawless opponent, every match is wrapped in polished visuals and celebratory effects.</p>
+    <p>Tip: explore the theme guide to match the board’s vibe with your mood!</p>
+  </div>
+</div>
+
+<div class="modal" id="devModal">
+  <div class="modal-card">
+    <header>
+      <h3>Developer</h3>
+      <button data-close>✕</button>
+    </header>
+    <p>👋 Hi! I’m your resident web artisan focused on blending aesthetics with delightful micro-interactions. This project showcases modular architecture, accessible components, and a sprinkle of Web Audio magic for tactile feedback.</p>
+    <p>Need a custom variation? Reach out via the feedback form below!</p>
+  </div>
+</div>
+
+<div class="modal" id="feedbackModal">
+  <div class="modal-card">
+    <header>
+      <h3>Feedback Portal</h3>
+      <button data-close>✕</button>
+    </header>
+    <form class="feedback-form" id="feedbackForm">
+      <label>How satisfied are you today?
+        <select required>
+          <option>Thrilled 🌈</option>
+          <option>Happy 🙂</option>
+          <option>Neutral 😐</option>
+          <option>Needs polish 🧼</option>
+        </select>
+      </label>
+      <label>Share your thoughts:
+        <textarea rows="4" placeholder="Feature ideas, bug sightings, or love letters 💌"></textarea>
+      </label>
+      <label>Your preferred signature:
+        <input type="text" placeholder="Optional nickname">
+      </label>
+      <button class="glow-btn" type="submit">Send Feedback</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="donateModal">
+  <div class="modal-card">
+    <header>
+      <h3>Support the Craft</h3>
+      <button data-close>✕</button>
+    </header>
+    <p>If this radiant board brought you joy, consider fueling more creations:</p>
+    <div class="donate-grid">
+      <div class="donate-card">
+        <h4>☕ Espresso</h4>
+        <p>Keep the ideas percolating.</p>
+      </div>
+      <div class="donate-card">
+        <h4>🍰 Treat</h4>
+        <p>Sweeten the sprint sessions.</p>
+      </div>
+      <div class="donate-card">
+        <h4>🚀 Launch Fuel</h4>
+        <p>Boost new features & modes.</p>
+      </div>
+    </div>
+    <p style="font-size:0.9rem;color:var(--muted)">Secure payment links available upon request via feedback form.</p>
+  </div>
+</div>
+
+<div class="modal" id="themeModal">
+  <div class="modal-card">
+    <header>
+      <h3>Theme Guide</h3>
+      <button data-close>✕</button>
+    </header>
+    <p>Each palette adjusts gradients, glow, and mood.</p>
+    <ul style="list-style:none;display:grid;gap:10px;">
+      <li>✨ Cyber Neon – Ultramodern blues & pinks</li>
+      <li>🌅 Sunset Ember – Golden dusk warmth</li>
+      <li>🌊 Ocean Drift – Deep teal serenity</li>
+      <li>🌲 Forest Pulse – Verdant calm</li>
+      <li>🌌 Galaxy Bloom – Cosmic violets</li>
+      <li>🎐 Aurora Veil – Icy mint shimmer</li>
+      <li>🌸 Cherry Blossom – Soft rose glow</li>
+      <li>🥇 Gilded Night – Regal contrast</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const boardEl = document.getElementById("board");
+const statusTag = document.getElementById("statusTag");
+const modeLabel = document.getElementById("modeLabel");
+const scoreEls = {X: document.getElementById("scoreX"), O: document.getElementById("scoreO"), D: document.getElementById("scoreDraw")};
+const views = {home: document.getElementById("homeView"), game: document.getElementById("gameView")};
+const buttons = {
+  vsFriend: document.getElementById("vsFriendBtn"),
+  vsAI: document.getElementById("vsAIBtn"),
+  restart: document.getElementById("restartBtn"),
+  quickReset: document.getElementById("quickResetBtn"),
+  newMatch: document.getElementById("newMatchBtn"),
+  home: document.getElementById("homeBtn"),
+  menu: document.getElementById("menuBtn")
+};
+const menuOverlay = document.getElementById("menuOverlay");
+const confettiEl = document.getElementById("confetti");
+const themeList = document.getElementById("themeList");
+
+const modals = [...document.querySelectorAll(".modal")];
+const modalTriggers = document.querySelectorAll("[data-modal]");
+const modalClosers = document.querySelectorAll("[data-close]");
+const winningLines = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+let board = Array(9).fill(null);
+let currentPlayer = "X";
+let scores = {X:0, O:0, D:0};
+let gameActive = false;
+let vsAI = false;
+let awaitingAI = false;
+let audioCtx = null;
+let lastMode = "";
+
+function initBoard() {
+  boardEl.innerHTML = "";
+  board.forEach((_, idx) => {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.dataset.index = idx;
+    cell.addEventListener("click", () => handleMove(idx));
+    boardEl.appendChild(cell);
+  });
+}
+
+function switchView(target) {
+  Object.values(views).forEach(v => v.classList.remove("active"));
+  views[target].classList.add("active");
+}
+
+function startGame(mode) {
+  vsAI = mode === "AI";
+  lastMode = vsAI ? "AI Duel" : "Friendly Faceoff";
+  modeLabel.textContent = "Mode: " + lastMode;
+  switchView("game");
+  resetRound();
+}
+
+function resetRound() {
+  board = Array(9).fill(null);
+  currentPlayer = "X";
+  gameActive = true;
+  awaitingAI = false;
+  statusTag.className = "status-tag playerX";
+  statusTag.textContent = "Player X, it’s your move";
+  initBoard();
+}
+
+function newMatch() {
+  scores = {X:0, O:0, D:0};
+  updateScores();
+  resetRound();
+}
+
+function handleMove(idx) {
+  if (!gameActive || awaitingAI || board[idx]) return;
+  placeMark(idx, currentPlayer);
+  const outcome = evaluateBoard(board);
+  if (outcome) {
+    concludeGame(outcome);
+    return;
+  }
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+  updateStatus();
+  if (vsAI && currentPlayer === "O") {
+    awaitingAI = true;
+    setTimeout(() => {
+      const aiIdx = bestMove();
+      awaitingAI = false;
+      handleMove(aiIdx);
+    }, 280);
+  }
+}
+
+function placeMark(idx, player) {
+  board[idx] = player;
+  const cell = boardEl.children[idx];
+  cell.innerHTML = player === "X" ? getXSVG() : getOSVG();
+  playSound("move");
+}
+
+function updateStatus(message) {
+  if (message) {
+    statusTag.textContent = message;
+    return;
+  }
+  statusTag.className = `status-tag player${currentPlayer}`;
+  statusTag.textContent = `Player ${currentPlayer}, your turn`;
+}
+
+function evaluateBoard(b) {
+  for (const line of winningLines) {
+    const [a,bIdx,c] = line;
+    if (b[a] && b[a] === b[bIdx] && b[a] === b[c]) {
+      return {type:"win", player: b[a], line};
+    }
+  }
+  if (b.every(Boolean)) return {type:"draw"};
+  return null;
+}
+
+function concludeGame(outcome) {
+  gameActive = false;
+  if (outcome.type === "win") {
+    scores[outcome.player]++;
+    highlightWin(outcome.line);
+    statusTag.className = `status-tag player${outcome.player}`;
+    statusTag.textContent = `Player ${outcome.player} triumphs!`;
+    playSound("win");
+    burstConfetti();
+  } else {
+    scores.D++;
+    statusTag.className = "status-tag draw";
+    statusTag.textContent = "It’s a draw—poetry in balance.";
+    playSound("draw");
+  }
+  updateScores();
+}
+
+function highlightWin(line) {
+  line.forEach(idx => boardEl.children[idx].classList.add("win"));
+}
+
+function updateScores() {
+  scoreEls.X.textContent = scores.X;
+  scoreEls.O.textContent = scores.O;
+  scoreEls.D.textContent = scores.D;
+}
+
+function bestMove() {
+  const result = minimax(board.slice(), "O");
+  return result.index;
+}
+
+function minimax(state, player) {
+  const outcome = evaluateBoard(state);
+  if (outcome) {
+    if (outcome.type === "win") return {score: outcome.player === "O" ? 10 : -10};
+    if (outcome.type === "draw") return {score: 0};
+  }
+  const moves = [];
+  state.forEach((val, idx) => {
+    if (!val) {
+      state[idx] = player;
+      const result = minimax(state, player === "O" ? "X" : "O");
+      moves.push({index: idx, score: result.score});
+      state[idx] = null;
+    }
+  });
+  if (player === "O") {
+    return moves.reduce((best, mv) => mv.score > best.score ? mv : best);
+  }
+  return moves.reduce((best, mv) => mv.score < best.score ? mv : best);
+}
+
+function burstConfetti() {
+  confettiEl.innerHTML = "";
+  for (let i=0; i<32; i++) {
+    const piece = document.createElement("span");
+    piece.style.left = Math.random()*100 + "%";
+    piece.style.background = `hsl(${Math.random()*360},80%,70%)`;
+    piece.style.animationDelay = (Math.random()*0.3) + "s";
+    confettiEl.appendChild(piece);
+  }
+  setTimeout(() => confettiEl.innerHTML = "", 1600);
+}
+
+function getXSVG() {
+  return `<svg viewBox="0 0 100 100">
+    <line x1="20" y1="20" x2="80" y2="80" stroke="var(--accent)" stroke-width="12" stroke-linecap="round">
+      <animate attributeName="stroke-dasharray" from="0,200" to="200,0" dur="0.25s" fill="freeze"/>
+    </line>
+    <line x1="80" y1="20" x2="20" y2="80" stroke="var(--accent-2)" stroke-width="12" stroke-linecap="round">
+      <animate attributeName="stroke-dasharray" from="0,200" to="200,0" dur="0.25s" fill="freeze"/>
+    </line>
+  </svg>`;
+}
+function getOSVG() {
+  return `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="28" stroke="var(--accent-2)" stroke-width="12" fill="transparent">
+      <animate attributeName="stroke-dasharray" from="0,200" to="200,0" dur="0.25s" fill="freeze"/>
+    </circle>
+  </svg>`;
+}
+
+function playSound(type) {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type === "win" ? "triangle" : "sine";
+  osc.frequency.value = type === "move" ? 480 : type === "win" ? 660 : 260;
+  gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.4);
+}
+
+buttons.vsFriend.addEventListener("click", () => startGame("PVP"));
+buttons.vsAI.addEventListener("click", () => startGame("AI"));
+buttons.restart.addEventListener("click", resetRound);
+buttons.quickReset.addEventListener("click", resetRound);
+buttons.newMatch.addEventListener("click", newMatch);
+buttons.home.addEventListener("click", () => {switchView("home"); updateStatus("Press a cell to begin");});
+buttons.menu.addEventListener("click", () => menuOverlay.classList.toggle("active"));
+menuOverlay.addEventListener("click", e => {if (e.target === menuOverlay) menuOverlay.classList.remove("active");});
+
+modalTriggers.forEach(btn => btn.addEventListener("click", () => {
+  modals.forEach(m => m.classList.remove("active"));
+  const target = document.getElementById(btn.dataset.modal);
+  if (target) target.classList.add("active");
+  menuOverlay.classList.remove("active");
+}));
+modalClosers.forEach(btn => btn.addEventListener("click", () => btn.closest(".modal").classList.remove("active")));
+modals.forEach(modal => modal.addEventListener("click", e => {
+  if (e.target === modal) modal.classList.remove("active");
+}));
+
+themeList.addEventListener("click", e => {
+  const btn = e.target.closest(".theme-btn");
+  if (!btn) return;
+  document.body.className = "";
+  const theme = btn.dataset.theme;
+  if (theme !== "default") document.body.classList.add(`theme-${theme}`);
+  themeList.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+});
+
+document.getElementById("feedbackForm").addEventListener("submit", e => {
+  e.preventDefault();
+  alert("Thanks! Feedback safely bottled for future brilliance.");
+  e.target.reset();
+});
+
+function initParticles() {
+  const canvas = document.getElementById("stars");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    particles = Array.from({length: 80}, () => ({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*1.6 + 0.4,
+      v: Math.random()*0.4 + 0.1
+    }));
+  }
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      ctx.fillStyle = `rgba(255,255,255,${0.15 + Math.random()*0.3})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fill();
+      p.y += p.v;
+      if (p.y > canvas.height) p.y = -5;
+    });
+    requestAnimationFrame(animate);
+  }
+  resize();
+  animate();
+  window.addEventListener("resize", resize);
+}
+
+initBoard();
+initParticles();
+updateScores();
+</script>
+</body>
+</html>
